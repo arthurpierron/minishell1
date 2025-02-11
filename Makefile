@@ -1,0 +1,33 @@
+##
+## EPITECH PROJECT, 2024
+## makefile
+## File description:
+## day10
+##
+
+SRC = src/mini.c \
+	  src/str_to_array_setup.c \
+	  src/my_strncmp.c \
+	  src/my_strcat.c \
+	  src/my_strlen.c \
+	  src/my_strcmp.c \
+	  src/exec_in_shell.c \
+
+OBJ = $(SRC:.c=.o)
+
+NAME = mysh
+
+all:    $(NAME)
+
+CFLAGS = -Wall -W -Wextra -lcrypt -g
+
+$(NAME): $(OBJ)
+	gcc -o $(NAME) $(OBJ) $(CFLAGS)
+
+clean:
+	rm -f src/*.o
+
+fclean: clean
+	rm -f $(NAME)
+
+re:	fclean all

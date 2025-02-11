@@ -1,0 +1,72 @@
+/*
+** EPITECH PROJECT, 2024
+** delivery
+** File description:
+** mini.c
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include "../my.h"
+
+void display_name(void)
+{
+    write(1, "$arthur> ", 9);
+}
+
+char *read_command(void)
+{
+    char *buffer = NULL;
+    size_t len = 0;
+    ssize_t nread = getline(&buffer, &len, stdin);
+
+    if (nread == -1) {
+        free(buffer);
+        return NULL;
+    }
+    buffer[nread - 1] = '\0';
+    return buffer;
+}
+
+char **get_path(char **env)
+{
+    char *path = NULL;
+    char **parse_path = NULL;
+
+    for (int i = 0; env[i] != NULL; i++)
+        if (my_strncmp(env[i], "PATH=", 5) == 0) {
+            path = env[i] + 5;
+            break;
+        }
+    parse_path = my_str_to_word_array(path, ":");
+    if (!parse_path)
+        return NULL;
+    return parse_path;
+}
+
+void free_tab(char **tab)
+{
+    for (int i = 0; tab[i] != NULL; i++)
+        free(tab[i]);
+    free(tab);
+}
+
+int main(int ac, char **av, char **env)
+{
+    char *cmd = NULL;
+    char **path = NULL;
+
+    path = get_path(env);
+    while (1) {
+        display_name();
+        cmd = read_command();
+        if (cmd == NULL || cmd[0] == '\0')
+            continue;
+        execute_command(cmd, path, env);
+    }
+    return 0;
+}
