@@ -23,13 +23,16 @@ char *cat_exec_cmd(char *cmd, char *path_i)
     return path_exec;
 }
 
-void handle_exit(char **parse_cmd, char **path)
+void handle_exit_env(char **parse_cmd, char **path, char **env)
 {
     if (my_strcmp(parse_cmd[0], "exit") == 0) {
         free_tab(parse_cmd);
         free_tab(path);
         exit(0);
     }
+    if (my_strcmp(parse_cmd[0], "env") == 0)
+        for (int i = 0; env[i] != NULL; i++)
+            write(1, env[i], my_strlen(env[i]));
 }
 
 char *find_executable(char *cmd, char **path)
@@ -69,7 +72,7 @@ void execute_command(char *cmd, char **path, char **env)
         write(1, "arg ", 4);
         return;
     }
-    handle_exit(parse_cmd, path);
+    handle_exit_env(parse_cmd, path, env);
     path_exec = find_executable(parse_cmd[0], path);
     if (!path_exec) {
         free(path_exec);
