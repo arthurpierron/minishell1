@@ -19,8 +19,7 @@ static int is_alphanum_p(char c, char *separ)
     for (int i = 0; separ[i] != '\0'; i++)
         if (word_compare(c, separ[i]) == 1)
             return 0;
-    else
-        return 1;
+    return 1;
 }
 
 int count_mot(char const *str, char *separ)

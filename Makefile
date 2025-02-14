@@ -12,6 +12,8 @@ SRC = src/mini.c \
 	  src/my_strlen.c \
 	  src/my_strcmp.c \
 	  src/exec_in_shell.c \
+	  src/my_strcpy.c \
+	  src/handle_cd.c \
 
 OBJ = $(SRC:.c=.o)
 

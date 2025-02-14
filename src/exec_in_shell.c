@@ -17,22 +17,31 @@ char *cat_exec_cmd(char *cmd, char *path_i)
     int len = my_strlen(cmd) + my_strlen(path_i) + 2;
     char *path_exec = malloc(sizeof(char) * len);
 
-    strcpy(path_exec, path_i);
-    strcat(path_exec, "/");
-    strcat(path_exec, cmd);
+    my_strcpy(path_exec, path_i);
+    my_strcat(path_exec, "/");
+    my_strcat(path_exec, cmd);
     return path_exec;
 }
 
-void handle_exit_env(char **parse_cmd, char **path, char **env)
+int handle_builtins(char **parse_cmd, char **path, char **env)
 {
     if (my_strcmp(parse_cmd[0], "exit") == 0) {
         free_tab(parse_cmd);
         free_tab(path);
         exit(0);
     }
-    if (my_strcmp(parse_cmd[0], "env") == 0)
-        for (int i = 0; env[i] != NULL; i++)
+    if (my_strcmp(parse_cmd[0], "env") == 0) {
+        for (int i = 0; env[i] != NULL; i++) {
             write(1, env[i], my_strlen(env[i]));
+            write(1, "\n", 1);
+        }
+        return 0;
+    }
+    if (my_strcmp(parse_cmd[0], "cd") == 0) {
+        my_cd(parse_cmd);
+        return 0;
+    }
+    return 1;
 }
 
 char *find_executable(char *cmd, char **path)
@@ -72,7 +81,10 @@ void execute_command(char *cmd, char **path, char **env)
         write(1, "arg ", 4);
         return;
     }
-    handle_exit_env(parse_cmd, path, env);
+    if (!handle_builtins(parse_cmd, path, env)) {
+        free_tab(parse_cmd);
+        return;
+    }
     path_exec = find_executable(parse_cmd[0], path);
     if (!path_exec) {
         free(path_exec);

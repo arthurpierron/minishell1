@@ -60,6 +60,8 @@ int main(int ac, char **av, char **env)
     char *cmd = NULL;
     char **path = NULL;
 
+    (void)ac;
+    (void)av;
     path = get_path(env);
     while (1) {
         display_name();
