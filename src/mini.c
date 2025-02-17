@@ -32,14 +32,14 @@ char *read_command(void)
     return buffer;
 }
 
-char **get_path(char **env)
+char **get_in_env(char **env, char *search)
 {
     char *path = NULL;
     char **parse_path = NULL;
 
     for (int i = 0; env[i] != NULL; i++)
-        if (my_strncmp(env[i], "PATH=", 5) == 0) {
-            path = env[i] + 5;
+        if (my_strncmp(env[i], search, my_strlen(search)) == 0) {
+            path = env[i] + my_strlen(search);
             break;
         }
     parse_path = my_str_to_word_array(path, ":");
@@ -62,13 +62,14 @@ int main(int ac, char **av, char **env)
 
     (void)ac;
     (void)av;
-    path = get_path(env);
+    path = get_in_env(env, "PATH=");
     while (1) {
         display_name();
         cmd = read_command();
-        if (cmd == NULL || cmd[0] == '\0')
-            continue;
+        if (cmd == NULL)
+            break;
         execute_command(cmd, path, env);
+        free(cmd);
     }
     return 0;
 }

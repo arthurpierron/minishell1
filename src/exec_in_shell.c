@@ -74,13 +74,11 @@ void execute_fork(char *path_exec, char **parse_cmd, char **env)
 
 void execute_command(char *cmd, char **path, char **env)
 {
-    char **parse_cmd = my_str_to_word_array(cmd, " ");
+    char **parse_cmd = my_str_to_word_array(cmd, " \t");
     char *path_exec = NULL;
 
-    if (!parse_cmd[0]) {
-        write(1, "arg ", 4);
+    if (!parse_cmd[0])
         return;
-    }
     if (!handle_builtins(parse_cmd, path, env)) {
         free_tab(parse_cmd);
         return;
