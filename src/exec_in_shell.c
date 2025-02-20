@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <signal.h>
 #include "../my.h"
 
 char *cat_exec_cmd(char *cmd, char *path_i)
@@ -83,6 +84,26 @@ char *find_executable(char *cmd, char **path)
     return NULL;
 }
 
+static void handle_execve_error(char *cmd)
+{
+    write(1, cmd, my_strlen(cmd));
+    write(1, ": Command not found.\n", 21);
+    exit(84);
+}
+
+static void handle_child_signal(int status)
+{
+    char *signal_msg = NULL;
+
+    if (WIFSIGNALED(status)) {
+        signal_msg = strsignal(WTERMSIG(status));
+        if (signal_msg) {
+            write(2, signal_msg, my_strlen(signal_msg));
+            write(2, " (core dumped)\n", 15);
+        }
+    }
+}
+
 void execute_fork(char *path_exec, char **parse_cmd, char **env)
 {
     pid_t pid = fork();
@@ -90,12 +111,12 @@ void execute_fork(char *path_exec, char **parse_cmd, char **env)
 
     if (pid == 0) {
         execve(path_exec, parse_cmd, env);
-        perror("execve");
-        exit(84);
+        handle_execve_error(parse_cmd[0]);
     } else if (pid > 0) {
         waitpid(pid, &status, 0);
+        handle_child_signal(status);
     } else {
-        perror("fork");
+        write(2, "fork: error\n", 12);
     }
 }
 

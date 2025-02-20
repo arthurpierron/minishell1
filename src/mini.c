@@ -11,6 +11,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <signal.h>
 #include "../my.h"
 
 void display_name(void)
@@ -55,6 +56,18 @@ void free_tab(char **tab)
     free(tab);
 }
 
+static void sig_handler(int signo)
+{
+    if (signo == SIGINT) {
+        write(1, "\n$> ", 4);
+    }
+}
+
+static void setup_signal(void)
+{
+    signal(SIGINT, sig_handler);
+}
+
 int main(int ac, char **av, char **env)
 {
     char *cmd = NULL;
@@ -63,6 +76,7 @@ int main(int ac, char **av, char **env)
 
     (void)ac;
     (void)av;
+    setup_signal();
     path = get_in_env(env, "PATH=");
     while (1) {
         display_name();
