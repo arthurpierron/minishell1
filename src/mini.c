@@ -15,7 +15,7 @@
 
 void display_name(void)
 {
-    write(1, "$arthur> ", 9);
+    write(1, "$> ", 3);
 }
 
 char *read_command(void)
@@ -59,6 +59,7 @@ int main(int ac, char **av, char **env)
 {
     char *cmd = NULL;
     char **path = NULL;
+    env_list_t *envl = env_to_list(env);
 
     (void)ac;
     (void)av;
@@ -68,7 +69,7 @@ int main(int ac, char **av, char **env)
         cmd = read_command();
         if (cmd == NULL)
             break;
-        execute_command(cmd, path, env);
+        execute_command(cmd, path, envl);
         free(cmd);
     }
     return 0;

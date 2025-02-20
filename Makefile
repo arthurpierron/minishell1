@@ -14,6 +14,11 @@ SRC = src/mini.c \
 	  src/exec_in_shell.c \
 	  src/my_strcpy.c \
 	  src/handle_cd.c \
+	  src/env_function.c \
+	  src/env_to_list.c \
+	  src/list_to_array.c \
+	  src/my_strdup.c \
+	  src/my_strncpy.c \
 
 OBJ = $(SRC:.c=.o)
 

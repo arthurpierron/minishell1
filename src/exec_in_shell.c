@@ -23,22 +23,37 @@ char *cat_exec_cmd(char *cmd, char *path_i)
     return path_exec;
 }
 
-int handle_builtins(char **parse_cmd, char **path, char **env)
+void print_env_list(env_list_t *envl)
+{
+    while (envl) {
+        write(1, envl->key, my_strlen(envl->key));
+        write(1, "=", 1);
+        write(1, envl->info, my_strlen(envl->info));
+        write(1, "\n", 1);
+        envl = envl->next;
+    }
+}
+
+static int handle_builtins(char **parse_cmd, char **path,
+    env_list_t *envl, char **enva)
 {
     if (my_strcmp(parse_cmd[0], "exit") == 0) {
+        free_list(envl);
         free_tab(parse_cmd);
         free_tab(path);
+        free_tab(enva);
         exit(0);
     }
     if (my_strcmp(parse_cmd[0], "env") == 0) {
-        for (int i = 0; env[i] != NULL; i++) {
-            write(1, env[i], my_strlen(env[i]));
-            write(1, "\n", 1);
-        }
+        print_env_list(envl);
         return 0;
     }
     if (my_strcmp(parse_cmd[0], "cd") == 0) {
         my_cd(parse_cmd);
+        return 0;
+    }
+    if (my_strcmp(parse_cmd[0], "setenv") == 0) {
+        my_setenv(&envl, parse_cmd[1], parse_cmd[2]);
         return 0;
     }
     return 1;
@@ -72,22 +87,26 @@ void execute_fork(char *path_exec, char **parse_cmd, char **env)
     }
 }
 
-void execute_command(char *cmd, char **path, char **env)
+void execute_command(char *cmd, char **path, env_list_t *envl)
 {
     char **parse_cmd = my_str_to_word_array(cmd, " \t");
     char *path_exec = NULL;
+    char **enva = NULL;
 
     if (!parse_cmd[0])
         return;
-    if (!handle_builtins(parse_cmd, path, env)) {
+    enva = list_to_env(envl);
+    if (!handle_builtins(parse_cmd, path, envl, enva)) {
         free_tab(parse_cmd);
         return;
     }
+    free_tab(enva);
+    enva = list_to_env(envl);
     path_exec = find_executable(parse_cmd[0], path);
     if (!path_exec) {
         free(path_exec);
         path_exec = parse_cmd[0];
     }
     if (path_exec)
-        execute_fork(path_exec, parse_cmd, env);
+        execute_fork(path_exec, parse_cmd, enva);
 }
