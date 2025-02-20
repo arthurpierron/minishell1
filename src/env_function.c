@@ -68,3 +68,30 @@ void my_setenv(env_list_t **envl, char *key, char *value)
     else
         last->next = new_node;
 }
+
+static void delete_env_node(env_list_t **envl, env_list_t *previous,
+    env_list_t *current)
+{
+    if (previous)
+        previous->next = current->next;
+    else
+        *envl = current->next;
+    free(current->key);
+    free(current->info);
+    free(current);
+}
+
+void my_unsetenv(env_list_t **envl, char *key)
+{
+    env_list_t *current = *envl;
+    env_list_t *previous = NULL;
+
+    while (current) {
+        if (strcmp(current->key, key) == 0) {
+            delete_env_node(envl, previous, current);
+            return;
+        }
+        previous = current;
+        current = current->next;
+    }
+}

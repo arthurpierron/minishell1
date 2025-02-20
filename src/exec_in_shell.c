@@ -34,8 +34,8 @@ void print_env_list(env_list_t *envl)
     }
 }
 
-static int handle_builtins(char **parse_cmd, char **path,
-    env_list_t *envl, char **enva)
+static int builtins(char **parse_cmd, env_list_t *envl,
+    char **path, char **enva)
 {
     if (my_strcmp(parse_cmd[0], "exit") == 0) {
         free_list(envl);
@@ -48,12 +48,24 @@ static int handle_builtins(char **parse_cmd, char **path,
         print_env_list(envl);
         return 0;
     }
+    return 1;
+}
+
+static int handle_builtins(char **parse_cmd, char **path,
+    env_list_t *envl, char **enva)
+{
+    if (builtins(parse_cmd, envl, path, enva) == 0)
+        return 0;
     if (my_strcmp(parse_cmd[0], "cd") == 0) {
         my_cd(parse_cmd);
         return 0;
     }
     if (my_strcmp(parse_cmd[0], "setenv") == 0) {
         my_setenv(&envl, parse_cmd[1], parse_cmd[2]);
+        return 0;
+    }
+    if (my_strcmp(parse_cmd[0], "unsetenv") == 0) {
+        my_unsetenv(&envl, parse_cmd[1]);
         return 0;
     }
     return 1;

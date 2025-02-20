@@ -30,5 +30,6 @@ char *my_strncpy(char *dest, char const *src, int n);
 char **list_to_env(env_list_t *list);
 void free_list(env_list_t *list);
 void my_setenv(env_list_t **envl, char *key, char *value);
+void my_unsetenv(env_list_t **envl, char *key);
 
 #endif /* MY_H */
