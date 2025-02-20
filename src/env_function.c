@@ -87,7 +87,7 @@ void my_unsetenv(env_list_t **envl, char *key)
     env_list_t *previous = NULL;
 
     while (current) {
-        if (strcmp(current->key, key) == 0) {
+        if (my_strcmp(current->key, key) == 0) {
             delete_env_node(envl, previous, current);
             return;
         }
